@@ -62,3 +62,15 @@ This is a local training system with two shared accounts, one broker and a simul
 ## Investigate a settlement discrepancy
 
 Run the [AI incident investigator](https://github.com/Prathin23/ai-incident-investigator) alongside this stack. From the investigator directory, run `python demo.py` on an idle sandbox. Five simulated payments each clear one cent short. The investigator groups those discrepancies into a single incident and cites a transaction ID. Both applications can also run independently.
+
+## Recorded verification
+
+The [standalone GitHub Actions run](https://github.com/Prathin23/distributed-payment-engine/actions/runs/49031449168) passed all four PostgreSQL tests and the browser checks. It stopped Kafka, accepted a payment, then confirmed that the queued payment matched its statement after Kafka restarted.
+
+| Measure | Result |
+| --- | ---: |
+| Matching original and replay receipts | 1,506 of 1,506 pairs |
+| HTTP failures | 0 of 3,012 requests |
+| 95th percentile HTTP response time | 6.84 ms |
+
+The k6 test ran on one GitHub-hosted runner for 20 seconds with eight virtual users and a 100 ms pause between pairs. The timing combines new payments and faster idempotent replays. It measures API response time before asynchronous settlement.
